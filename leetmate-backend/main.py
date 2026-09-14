@@ -14,7 +14,7 @@ init_db()
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["https://leetmate-nu.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -55,8 +55,8 @@ def login(data:LoginUser):
     cursor=conn.cursor()
     cursor.execute("""SELECT * FROM users WHERE username=%s""",(data.username,))
     user=cursor.fetchone()
-    conn.close()
     if user is None:
+        conn.close()
         raise HTTPException(status_code=401, detail="invalid username or password")
     stored_hash=user[2].encode()
     if not bcrypt.checkpw(data.password.encode(),stored_hash):
@@ -65,6 +65,7 @@ def login(data:LoginUser):
     cursor.execute("UPDATE users SET last_active=%s WHERE username=%s",
                    (get_ist_now(), data.username))
     conn.commit()
+    conn.close()
     token=create_access_token(data.username)
     return{"access_token": token,"token_type":"Bearer"}
 from leetcode import fetch_leetcode_stats
