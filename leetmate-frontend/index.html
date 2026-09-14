@@ -220,7 +220,7 @@
                 <label>Password</label>
                 <input type="password" id="login-password" placeholder="••••••••">
             </div>
-            <button class="btn" onclick="handleLogin()">Log in</button>
+            <button class="btn" id="login-btn" onclick="handleLogin()">Log in</button>
         </div>
  
         <!-- SIGNUP -->
@@ -246,7 +246,7 @@
                 <label>LeetCode Username</label>
                 <input type="text" id="signup-leetcode" placeholder="your leetcode handle">
             </div>
-            <button class="btn" onclick="handleSignup()">Create account</button>
+            <button class="btn" id="signup-btn" onclick="handleSignup()">Create account</button>
         </div>
  
         <div class="error-msg" id="error-msg"></div>
@@ -308,28 +308,29 @@
     const username = document.getElementById("login-username").value.trim()
     const password = document.getElementById("login-password").value
 
-    console.log("username:", username)
-    console.log("password:", password)
-    console.log("hitting:", `${BASE_URL}/login`)
-
     if (!username || !password) { showError("Fill in both fields."); return }
 
-    const response = await fetch(`${BASE_URL}/login`, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({username, password})
-    })
+    const button = document.getElementById("login-btn")
+    button.disabled = true
+    button.textContent = "Logging in..."
+    try {
+        const response = await fetch(`${BASE_URL}/login`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username, password})
+        })
+        const data = await response.json()
 
-    console.log("response status:", response.status)
+        if (!response.ok) { showError(data.detail); return }
 
-    const data = await response.json()
-    console.log("response data:", data)
-
-    if (!response.ok) { showError(data.detail); return }
-
-    sessionStorage.setItem("token", data.access_token)
-     alert("This site is built from scratch by a fellow CSE student — not AI.Bugs may exist.Feedbacks are welcome!")
-    window.location.href = "dashboard.html"
+        sessionStorage.setItem("token", data.access_token)
+        window.location.href = "dashboard.html"
+    } catch {
+        showError("Could not reach the server. Please try again.")
+    } finally {
+        button.disabled = false
+        button.textContent = "Log in"
+    }
 }
  
     async function handleSignup() {
@@ -343,16 +344,26 @@
             return
         }
  
-        const response = await fetch(`${BASE_URL}/signup`, {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({username, password, branch, leetcode_name})
-        })
-        const data = await response.json()
-        if (!response.ok) { showError(data.detail); return }
- 
-        showSuccess("Account created — log in now.")
-        showTab("login")
+        const button = document.getElementById("signup-btn")
+        button.disabled = true
+        button.textContent = "Checking LeetCode..."
+        try {
+            const response = await fetch(`${BASE_URL}/signup`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({username, password, branch, leetcode_name})
+            })
+            const data = await response.json()
+            if (!response.ok) { showError(data.detail); return }
+
+            showSuccess("Account created — log in now.")
+            showTab("login")
+        } catch {
+            showError("Could not reach the server. Please try again.")
+        } finally {
+            button.disabled = false
+            button.textContent = "Create account"
+        }
     }
 </script>
 </body>

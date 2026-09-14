@@ -23,7 +23,7 @@ query getUserProfile($username: String!) {
 
 async def fetch_leetcode_stats(leetcode_username: str):
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=2.0)) as client:
             response = await client.post(
                 LEETCODE_GRAPHQL,
                 json={

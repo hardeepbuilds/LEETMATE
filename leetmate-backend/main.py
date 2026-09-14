@@ -60,7 +60,11 @@ def login(data:LoginUser):
         raise HTTPException(status_code=401, detail="invalid username or password")
     stored_hash=user[2].encode()
     if not bcrypt.checkpw(data.password.encode(),stored_hash):
+        conn.close()
         raise HTTPException(status_code=401, detail="invalid username or password")
+    cursor.execute("UPDATE users SET last_active=%s WHERE username=%s",
+                   (get_ist_now(), data.username))
+    conn.commit()
     token=create_access_token(data.username)
     return{"access_token": token,"token_type":"Bearer"}
 from leetcode import fetch_leetcode_stats

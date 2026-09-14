@@ -3,7 +3,6 @@ from dotenv import load_dotenv
 from datetime import datetime,timedelta
 from jose import jwt, JWTError
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from database import get_connection
 import os
 from datetime import datetime, timezone, timedelta
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -33,10 +32,4 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_
     username = decode_access_token(token)
     if username is None:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
-    conn=get_connection()
-    cursor=conn.cursor()
-    cursor.execute("""UPDATE users SET last_active=%s WHERE username=%s""",
-                   (datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"), username,))
-    conn.commit()
-    conn.close()
     return username
