@@ -214,7 +214,7 @@ def friends(current_user:str=Depends(get_current_user)):
     ]
     
 #online-count__________________________________________________________________________________________________________________________________________
-@app.get("/count_online")
+@app.api_route("/count_online", methods=["GET", "HEAD"])
 def count_online():
     conn=get_connection()
     cursor=conn.cursor()
